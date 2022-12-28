@@ -1,7 +1,15 @@
 import Phaser from 'phaser'
+import eventsCenter from '../utils/EventsCenter'
+const makerWidth = 700
 
 export default class LevelMakerScene extends Phaser.Scene {
     private controls!: Phaser.Cameras.Controls.FixedKeyControl
+    private map!: Phaser.Tilemaps.Tilemap
+    private graphics!: Phaser.GameObjects.Graphics
+    private tileIndex!: number
+    private ground!: Phaser.Tilemaps.TilemapLayer
+    private selectingTile: Boolean = false
+    private cursors!: Phaser.Types.Input.Keyboard.CursorKeys
     constructor() {
         super('levelMaker')
     }
@@ -13,26 +21,54 @@ export default class LevelMakerScene extends Phaser.Scene {
     
 
     create() {
-        const map = this.make.tilemap({key: "starter-level"})
-        const tiles = map.addTilesetImage("industrial-tileset", "tiles")
-        map.createLayer("background", tiles)
-        map.createLayer("ground", tiles)
+        this.map = this.make.tilemap({key: "starter-level"})
+        const tiles = this.map.addTilesetImage("industrial-tileset", "tiles")
+        this.map.createLayer("background", tiles)
+        this.ground = this.map.createLayer("ground", tiles)
 
         const camera = this.cameras.main
-        const cursors = this.input.keyboard.createCursorKeys()
+        this.cursors = this.input.keyboard.createCursorKeys()
+        
+    
         this.controls = new Phaser.Cameras.Controls.FixedKeyControl({
             camera: camera,
-            left: cursors.left,
-            right: cursors.right,
-            up: cursors.up,
-            down: cursors.down,
+            left: this.cursors.left,
+            right: this.cursors.right,
+            up: this.cursors.up,
+            down: this.cursors.down,
             speed: 0.5
         })
 
-        camera.setBounds(0,0, map.widthInPixels, map.heightInPixels)
+        eventsCenter.on('tile-index', this.updateTileIndex, this)
+
+        this.scene.run("tile-picker")
+        this.graphics = this.add.graphics()
+
+        camera.setBounds(0,0, this.map.widthInPixels, this.map.heightInPixels)
+        camera.width = makerWidth
+        
     }
 
     update(t: number, dt: number) {
         this.controls.update(dt)
+
+        const worldPoint = this.input.activePointer.positionToCamera(this.cameras.main)
+        const pointerTileXY = this.map.worldToTileXY(worldPoint.x, worldPoint.y)
+        const snappedWorldPoint = this.map.tileToWorldXY(pointerTileXY.x, pointerTileXY.y)
+        this.graphics.setPosition(snappedWorldPoint.x, snappedWorldPoint.y)
+        if(this.input.manager.activePointer.isDown && worldPoint.x < makerWidth) {
+            const tile = this.ground.putTileAtWorldXY(this.tileIndex, worldPoint.x, worldPoint.y)
+        }
+
+        if(Phaser.Input.Keyboard.JustDown(this.cursors.space)){
+            console.log('space is pressed')
+        }
+
+        
+    }
+
+    updateTileIndex(index: number) {
+        this.selectingTile = true
+        this.tileIndex = index
     }
 }

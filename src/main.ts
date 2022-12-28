@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import LevelMakerScene from './scenes/levelMakerScene'
+import TilePickerScene from './scenes/TilePickerScene'
 
 const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -12,7 +13,7 @@ const config: Phaser.Types.Core.GameConfig = {
             debug: false
         }
     },
-    scene: [LevelMakerScene]
+    scene: [LevelMakerScene, TilePickerScene]
 }
 
 export default new Phaser.Game(config)
