@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import eventsCenter from '../utils/EventsCenter'
+import SceneKeys from '../consts/SceneKeys'
 const makerWidth = 700
 
 export default class LevelMakerScene extends Phaser.Scene {
@@ -11,7 +12,7 @@ export default class LevelMakerScene extends Phaser.Scene {
     private selectingTile: Boolean = false
     private cursors!: Phaser.Types.Input.Keyboard.CursorKeys
     constructor() {
-        super('levelMaker')
+        super(SceneKeys.levelMaker)
     }
 
     preload() {
@@ -57,11 +58,23 @@ export default class LevelMakerScene extends Phaser.Scene {
         const snappedWorldPoint = this.map.tileToWorldXY(pointerTileXY.x, pointerTileXY.y)
         this.graphics.setPosition(snappedWorldPoint.x, snappedWorldPoint.y)
         if(this.input.manager.activePointer.isDown && worldPoint.x < makerWidth) {
+            //console.log(this.ground)
+            //console.log(this.map.getLayer('ground'))
             const tile = this.ground.putTileAtWorldXY(this.tileIndex, worldPoint.x, worldPoint.y)
         }
 
         if(Phaser.Input.Keyboard.JustDown(this.cursors.space)){
+            //maybe pass in the layers?
+            //and create the map like normal?
+            //console.log(this.scene)
+
+            const layerData = this.map.getLayer('ground').data
+            const data = this.map
+            this.scene.stop(SceneKeys.levelMaker)
+            this.scene.stop(SceneKeys.tilePicker)
             console.log('space is pressed')
+            console.log(this.map.getLayer('ground'))
+            this.scene.start(SceneKeys.levelScene, layerData)
         }
 
         

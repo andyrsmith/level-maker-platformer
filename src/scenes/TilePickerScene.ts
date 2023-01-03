@@ -1,12 +1,13 @@
 import Phaser from 'phaser'
 import eventsCenter from './../utils/EventsCenter'
+import SceneKeys from './../consts/SceneKeys'
 
 export default class TilePicker extends Phaser.Scene {
     private map!: Phaser.Tilemaps.Tilemap
     private startBox!: Phaser.GameObjects.Rectangle
     
     constructor() {
-        super({key: "tile-picker" })
+        super(SceneKeys.tilePicker)
     }
 
     preload() {
