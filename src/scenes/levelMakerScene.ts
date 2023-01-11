@@ -26,10 +26,10 @@ export default class LevelMakerScene extends Phaser.Scene {
         const tiles = this.map.addTilesetImage("industrial-tileset", "tiles")
         this.map.createLayer("background", tiles)
         this.ground = this.map.createLayer("ground", tiles)
-
+        console.log(this.map)
         const camera = this.cameras.main
         this.cursors = this.input.keyboard.createCursorKeys()
-        
+        console.log(this.map.getLayer('ground')) 
     
         this.controls = new Phaser.Cameras.Controls.FixedKeyControl({
             camera: camera,
@@ -58,8 +58,7 @@ export default class LevelMakerScene extends Phaser.Scene {
         const snappedWorldPoint = this.map.tileToWorldXY(pointerTileXY.x, pointerTileXY.y)
         this.graphics.setPosition(snappedWorldPoint.x, snappedWorldPoint.y)
         if(this.input.manager.activePointer.isDown && worldPoint.x < makerWidth) {
-            //console.log(this.ground)
-            //console.log(this.map.getLayer('ground'))
+            console.log(this.tileIndex)
             const tile = this.ground.putTileAtWorldXY(this.tileIndex, worldPoint.x, worldPoint.y)
         }
 
@@ -67,14 +66,18 @@ export default class LevelMakerScene extends Phaser.Scene {
             //maybe pass in the layers?
             //and create the map like normal?
             //console.log(this.scene)
-
-            const layerData = this.map.getLayer('ground').data
+            const groundData = {
+                data: this.map.getLayer('ground').data,
+                tilemapLayer: this.map.getLayer('ground').tilemapLayer
+            }
+            console.log(groundData)
+            //console.log(this.map.getLayer('ground'))
+            const layerData = this.map.getLayer('ground')
+            //console.log(this.map.getLayer('ground'))
             const data = this.map
             this.scene.stop(SceneKeys.levelMaker)
             this.scene.stop(SceneKeys.tilePicker)
-            console.log('space is pressed')
-            console.log(this.map.getLayer('ground'))
-            this.scene.start(SceneKeys.levelScene, layerData)
+            this.scene.start(SceneKeys.levelScene, groundData)
         }
 
         
