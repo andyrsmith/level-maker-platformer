@@ -3,7 +3,7 @@ import SceneKeys from '../consts/SceneKeys'
 import Player from '../characters/player'
 
 export default class LevelScene extends Phaser.Scene {
-    private mapData!: Object
+    private mapData!: Array<Object>
     private player!: Player
 
     constructor() {
@@ -26,7 +26,6 @@ export default class LevelScene extends Phaser.Scene {
                              )
         this.load.tilemapTiledJSON("starter-level", "maps/starter-level.json")
     }
-
     create() {
         //const map = new Phaser.Tilemaps.Tilemap(this, this.mapData)
         const map = this.make.tilemap({key: "starter-level"})
@@ -34,9 +33,14 @@ export default class LevelScene extends Phaser.Scene {
         map.createLayer("background", tiles)
         //const ground = map.getLayer('ground')
         const ground = map.createLayer("ground", tiles)
-        console.log(ground)
-        map.getLayer('ground').data = this.mapData.data
-        map.getLayer('ground').tilemapLayer = this.mapData.tilemapLayer
+        //ground.data = mapData
+        this.mapData.forEach((data) => {
+            console.log(data.index)
+            const tile = ground.putTileAtWorldXY(data.index, data.x, data.y)
+            //this is why collision was not register try to add collision to maker scene
+            //and just transfer data
+            tile.setCollision(true)
+        })
         const player = new Player(this,10,10)
         //this.cameras.main.startFollow(player)
         //this.cameras.main.setBounds(2,0,map.widthInPixels,map.heightInPixels)

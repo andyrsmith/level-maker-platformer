@@ -11,6 +11,7 @@ export default class LevelMakerScene extends Phaser.Scene {
     private ground!: Phaser.Tilemaps.TilemapLayer
     private selectingTile: Boolean = false
     private cursors!: Phaser.Types.Input.Keyboard.CursorKeys
+    private placedTiles: Array<Object> = []
     constructor() {
         super(SceneKeys.levelMaker)
     }
@@ -26,10 +27,9 @@ export default class LevelMakerScene extends Phaser.Scene {
         const tiles = this.map.addTilesetImage("industrial-tileset", "tiles")
         this.map.createLayer("background", tiles)
         this.ground = this.map.createLayer("ground", tiles)
-        console.log(this.map)
+
         const camera = this.cameras.main
         this.cursors = this.input.keyboard.createCursorKeys()
-        console.log(this.map.getLayer('ground')) 
     
         this.controls = new Phaser.Cameras.Controls.FixedKeyControl({
             camera: camera,
@@ -60,6 +60,7 @@ export default class LevelMakerScene extends Phaser.Scene {
         if(this.input.manager.activePointer.isDown && worldPoint.x < makerWidth) {
             console.log(this.tileIndex)
             const tile = this.ground.putTileAtWorldXY(this.tileIndex, worldPoint.x, worldPoint.y)
+            this.placedTiles.push({index: this.tileIndex, x: worldPoint.x, y: worldPoint.y})
         }
 
         if(Phaser.Input.Keyboard.JustDown(this.cursors.space)){
@@ -77,7 +78,7 @@ export default class LevelMakerScene extends Phaser.Scene {
             const data = this.map
             this.scene.stop(SceneKeys.levelMaker)
             this.scene.stop(SceneKeys.tilePicker)
-            this.scene.start(SceneKeys.levelScene, groundData)
+            this.scene.start(SceneKeys.levelScene, this.placedTiles)
         }
 
         
