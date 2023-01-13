@@ -52,13 +52,13 @@ export default class LevelMakerScene extends Phaser.Scene {
 
     update(t: number, dt: number) {
         this.controls.update(dt)
+        //580 width worldpoint x
 
         const worldPoint = this.input.activePointer.positionToCamera(this.cameras.main)
         const pointerTileXY = this.map.worldToTileXY(worldPoint.x, worldPoint.y)
         const snappedWorldPoint = this.map.tileToWorldXY(pointerTileXY.x, pointerTileXY.y)
         this.graphics.setPosition(snappedWorldPoint.x, snappedWorldPoint.y)
-        if(this.input.manager.activePointer.isDown && worldPoint.x < makerWidth) {
-            console.log(this.tileIndex)
+        if(this.input.manager.activePointer.isDown && worldPoint.x < makerWidth + this.cameras.main.worldView.x) {
             const tile = this.ground.putTileAtWorldXY(this.tileIndex, worldPoint.x, worldPoint.y)
             this.placedTiles.push({index: this.tileIndex, x: worldPoint.x, y: worldPoint.y})
         }
@@ -66,16 +66,12 @@ export default class LevelMakerScene extends Phaser.Scene {
         if(Phaser.Input.Keyboard.JustDown(this.cursors.space)){
             //maybe pass in the layers?
             //and create the map like normal?
-            //console.log(this.scene)
-            const groundData = {
-                data: this.map.getLayer('ground').data,
-                tilemapLayer: this.map.getLayer('ground').tilemapLayer
-            }
-            console.log(groundData)
-            //console.log(this.map.getLayer('ground'))
-            const layerData = this.map.getLayer('ground')
-            //console.log(this.map.getLayer('ground'))
-            const data = this.map
+            //const groundData = {
+            //    data: this.map.getLayer('ground').data,
+            //    tilemapLayer: this.map.getLayer('ground').tilemapLayer
+            //}
+            //const layerData = this.map.getLayer('ground')
+            //const data = this.map
             this.scene.stop(SceneKeys.levelMaker)
             this.scene.stop(SceneKeys.tilePicker)
             this.scene.start(SceneKeys.levelScene, this.placedTiles)
