@@ -5,6 +5,7 @@ import Player from '../characters/player'
 export default class LevelScene extends Phaser.Scene {
     private mapData!: Array<Object>
     private player!: Player
+    private map!: Phaser.Tilemaps.Tilemap
 
     constructor() {
         super(SceneKeys.levelScene)
@@ -25,10 +26,10 @@ export default class LevelScene extends Phaser.Scene {
                              )
     }
     create() {
-        const map = this.make.tilemap({key: "starter-level"})
-        const tiles = map.addTilesetImage("industrial-tileset", "tiles")
-        map.createLayer("background", tiles)
-        const ground = map.createLayer("ground", tiles)
+        this.map = this.make.tilemap({key: "starter-level"})
+        const tiles = this.map.addTilesetImage("industrial-tileset", "tiles")
+        this.map.createLayer("background", tiles)
+        const ground = this.map.createLayer("ground", tiles)
 
         this.mapData.forEach((data) => {
             console.log(data.index)
@@ -51,11 +52,24 @@ export default class LevelScene extends Phaser.Scene {
         })
 
         this.cameras.main.startFollow(this.player.getSprite())
-        this.cameras.main.setBounds(2,0,map.widthInPixels,map.heightInPixels)
+        this.cameras.main.setBounds(2,0,this.map.widthInPixels,this.map.heightInPixels)
 
     }
 
     update(d: number, dt: number) {
-        this.player.update()
+        if(!this.player.isDead()) {
+            this.player.update()
+            if(this.player.getSprite().body.y > this.map.heightInPixels) {
+                this.player.destroy()
+            }
+        }
+
+        if(this.player.isDead()) {
+            const enter = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER)
+            if(Phaser.Input.Keyboard.JustDown(enter)) {
+                this.scene.restart()
+            }
+                
+        }
     }
 }

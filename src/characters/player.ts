@@ -4,9 +4,11 @@ export default class Player {
     private scene!: Phaser.Scene
     private sprite!: Phaser.Physics.Arcade.Sprite
     private keys!: {Object: Phaser.Input.Keyboard.Key}
+    private dead: boolean
 
     constructor(scene, x, y) {
         this.scene = scene
+        this.dead = false
         this.sprite = scene.physics.add.sprite(x,y,"player", 0)
             .setDrag(1000,0)
             .setMaxVelocity(300,400)
@@ -71,4 +73,12 @@ export default class Player {
         return this.sprite
     }
 
+    isDead() {
+        return this.dead
+    }
+
+    destroy() {
+        this.dead = true
+        this.sprite.destroy()
+    }
 }
