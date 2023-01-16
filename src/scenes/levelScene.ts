@@ -15,8 +15,7 @@ export default class LevelScene extends Phaser.Scene {
     }
 
     preload() {
-        this.load.image("tiles", "tilesets/0x72-industrial-tileset-32px-extruded.png")
-        this.load.spritesheet("player", "tilesets/0x72-industrial-tileset-32px-extruded.png", 
+        this.load.spritesheet("player", "tilesets/0x72-industrial-player-32px-extruded.png", 
                               {
                                   frameWidth: 32,
                                   frameHeight: 32,
@@ -24,16 +23,13 @@ export default class LevelScene extends Phaser.Scene {
                                   spacing: 2,
                               }
                              )
-        this.load.tilemapTiledJSON("starter-level", "maps/starter-level.json")
     }
     create() {
-        //const map = new Phaser.Tilemaps.Tilemap(this, this.mapData)
         const map = this.make.tilemap({key: "starter-level"})
         const tiles = map.addTilesetImage("industrial-tileset", "tiles")
         map.createLayer("background", tiles)
-        //const ground = map.getLayer('ground')
         const ground = map.createLayer("ground", tiles)
-        //ground.data = mapData
+
         this.mapData.forEach((data) => {
             console.log(data.index)
             const tile = ground.putTileAtWorldXY(data.index, data.x, data.y)
@@ -41,11 +37,11 @@ export default class LevelScene extends Phaser.Scene {
             //and just transfer data
             tile.setCollision(true)
         })
-        const player = new Player(this,10,10)
+        this.player = new Player(this,10,10)
         //this.cameras.main.startFollow(player)
         //this.cameras.main.setBounds(2,0,map.widthInPixels,map.heightInPixels)
         ground.setCollisionByProperty({collides:true})
-        this.physics.world.addCollider(player.getSprite(), ground)
+        this.physics.world.addCollider(this.player.getSprite(), ground)
         //
         const debugGraphics = this.add.graphics().setAlpha(0.75)
         ground.renderDebug(debugGraphics, {
@@ -54,5 +50,12 @@ export default class LevelScene extends Phaser.Scene {
             faceColor: new Phaser.Display.Color(40, 39, 37, 255)
         })
 
+        this.cameras.main.startFollow(this.player.getSprite())
+        this.cameras.main.setBounds(2,0,map.widthInPixels,map.heightInPixels)
+
+    }
+
+    update(d: number, dt: number) {
+        this.player.update()
     }
 }

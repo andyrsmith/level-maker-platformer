@@ -3,6 +3,7 @@ import Phaser from 'phaser'
 export default class Player {
     private scene!: Phaser.Scene
     private sprite!: Phaser.Physics.Arcade.Sprite
+    private keys!: {Object: Phaser.Input.Keyboard.Key}
 
     constructor(scene, x, y) {
         this.scene = scene
@@ -18,6 +19,52 @@ export default class Player {
             frames: this.scene.anims.generateFrameNames("player", {start: 0, end:3}),
             frameRate: 3
         })
+
+        this.scene.anims.create({
+            key: "player-run",
+            repeat: -1, frames: this.scene.anims.generateFrameNames("player",{ start: 8, end: 15 }),
+            frameRate: 12
+        })
+
+
+
+        const {LEFT, RIGHT, UP, W, A, D, SPACE } = Phaser.Input.Keyboard.KeyCodes
+        this.keys = this.scene.input.keyboard.addKeys({
+            left: LEFT,
+            right: RIGHT,
+            up: UP,
+            w: W,
+            a: A,
+            d: D,
+            space: SPACE
+        })
+    }
+
+    update() {
+        const onGround = this.sprite.body.blocked.down
+        const acceleration = onGround ? 600 : 200
+
+        if(this.keys.left.isDown) {
+            this.sprite.setAccelerationX(-acceleration)
+            this.sprite.setFlipX(true)
+        } else if(this.keys.right.isDown) {
+            this.sprite.setAccelerationX(acceleration)
+            this.sprite.setFlipX(false)
+        } else {
+            this.sprite.setAccelerationX(0)
+        }
+
+        if(this.keys.up.isDown && onGround) {
+            this.sprite.setVelocityY(-500)
+        }
+
+        if(onGround) {
+            if(this.sprite.body.velocity.x !== 0) this.sprite.anims.play("player-run", true)
+            else this.sprite.anims.play("idle", true)
+        } else {
+            this.sprite.anims.stop()
+            this.sprite.setTexture("player", 10)
+        }
     }
 
     getSprite() {
