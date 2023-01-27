@@ -42,14 +42,20 @@ export default class Player {
         })
     }
 
-    update() {
+    update(mapWidth: number) {
         const onGround = this.sprite.body.blocked.down
         const acceleration = onGround ? 600 : 200
 
-        if(this.keys.left.isDown) {
+        if(this.sprite.body.width +this.sprite.body.x > mapWidth || this.sprite.body.x < 0) {
+            this.sprite.setAccelerationX(0)
+            this.sprite.setVelocityX(0)
+        }
+
+        if(this.keys.left.isDown && this.sprite.body.x > 0) {
             this.sprite.setAccelerationX(-acceleration)
             this.sprite.setFlipX(true)
-        } else if(this.keys.right.isDown) {
+            //BUG: player floats about first platform
+        } else if(this.keys.right.isDown && this.sprite.body.x + this.sprite.body.width < mapWidth) {
             this.sprite.setAccelerationX(acceleration)
             this.sprite.setFlipX(false)
         } else {

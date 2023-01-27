@@ -26,6 +26,7 @@ export default class LevelMakerScene extends Phaser.Scene {
         this.map = this.make.tilemap({key: "starter-level"})
         const tiles = this.map.addTilesetImage("industrial-tileset", "tiles")
         this.map.createLayer("background", tiles)
+        this.map.createLayer("goal-post", tiles)
         this.ground = this.map.createLayer("ground", tiles)
 
         const camera = this.cameras.main
