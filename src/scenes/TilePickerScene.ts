@@ -38,14 +38,13 @@ export default class TilePicker extends Phaser.Scene {
         //maybe I can tell when this is release and set the is down property in other scene to false
         if(this.input.manager.activePointer.isDown) {
             //click does register but math is off in box
-            if((worldPoint.x > this.startBox.x && worldPoint.x < this.startBox.x + 50)
-                && (worldPoint.y > this.startBox.y && worldPoint.y < this.startBox.y + 50)) {
-                    console.log('click')
-                }
+            //if((worldPoint.x > this.startBox.x && worldPoint.x < this.startBox.x + 50)
+            //    && (worldPoint.y > this.startBox.y && worldPoint.y < this.startBox.y + 50)) {
+            //        console.log('click')
+            //    }
             //this should only trigger within the scene area
             const tile = this.map.getTileAt(pointerTileXY.x, pointerTileXY.y)
             if(tile) {
-                console.log('click')
                 const tileIndex = tile.index
                 eventsCenter.emit('tile-index', tile.index)
             }

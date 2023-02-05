@@ -23,6 +23,7 @@ export default class LevelMakerScene extends Phaser.Scene {
     
 
     create() {
+        this.placedTiles = []
         this.map = this.make.tilemap({key: "starter-level"})
         const tiles = this.map.addTilesetImage("industrial-tileset", "tiles")
         this.map.createLayer("background", tiles)
@@ -59,7 +60,7 @@ export default class LevelMakerScene extends Phaser.Scene {
         const pointerTileXY = this.map.worldToTileXY(worldPoint.x, worldPoint.y)
         const snappedWorldPoint = this.map.tileToWorldXY(pointerTileXY.x, pointerTileXY.y)
         this.graphics.setPosition(snappedWorldPoint.x, snappedWorldPoint.y)
-        if(this.input.manager.activePointer.isDown && worldPoint.x < makerWidth + this.cameras.main.worldView.x) {
+        if(this.input.manager.activePointer.isDown && worldPoint.x < makerWidth + this.cameras.main.worldView.x && this.tileIndex) {
             const tile = this.ground.putTileAtWorldXY(this.tileIndex, worldPoint.x, worldPoint.y)
             this.placedTiles.push({index: this.tileIndex, x: worldPoint.x, y: worldPoint.y})
         }
