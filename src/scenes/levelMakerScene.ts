@@ -55,23 +55,26 @@ export default class LevelMakerScene extends Phaser.Scene {
     update(t: number, dt: number) {
         this.controls.update(dt)
         //580 width worldpoint x
-
+        const enter = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER)
         const worldPoint = this.input.activePointer.positionToCamera(this.cameras.main)
         const pointerTileXY = this.map.worldToTileXY(worldPoint.x, worldPoint.y)
         const snappedWorldPoint = this.map.tileToWorldXY(pointerTileXY.x, pointerTileXY.y)
         this.graphics.setPosition(snappedWorldPoint.x, snappedWorldPoint.y)
         if(this.input.manager.activePointer.isDown && worldPoint.x < makerWidth + this.cameras.main.worldView.x && this.tileIndex) {
+            console.log(this.tileIndex)
             const tile = this.ground.putTileAtWorldXY(this.tileIndex, worldPoint.x, worldPoint.y)
             this.placedTiles.push({index: this.tileIndex, x: worldPoint.x, y: worldPoint.y})
         }
 
-        if(Phaser.Input.Keyboard.JustDown(this.cursors.space)){
+        if(Phaser.Input.Keyboard.JustDown(this.cursors.space) && this.tileIndex) {
+            console.log('rotation')
+            //tile has a property of rotation that may be able to be used to get the roate it
+        }
+         
+
+        if(Phaser.Input.Keyboard.JustDown(enter)){
             //maybe pass in the layers?
             //and create the map like normal?
-            //const groundData = {
-            //    data: this.map.getLayer('ground').data,
-            //    tilemapLayer: this.map.getLayer('ground').tilemapLayer
-            //}
             //const layerData = this.map.getLayer('ground')
             //const data = this.map
             this.scene.stop(SceneKeys.levelMaker)

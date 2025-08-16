@@ -13,6 +13,7 @@ export default class LevelScene extends Phaser.Scene {
     private player!: Player
     private map!: Phaser.Tilemaps.Tilemap
     private gameState!: State
+    private spikeGroup!: Phaser.Physics.Arcade.StaticGroup
 
     constructor() {
         super(SceneKeys.levelScene)
@@ -33,6 +34,7 @@ export default class LevelScene extends Phaser.Scene {
                              )
 
         this.load.addFile(new WebFontFile(this.load, 'Press Start 2P'))
+        this.load.image("spike", "tilesets/0x72-industrial-spike.png")
     }
 
     create() {
@@ -42,19 +44,38 @@ export default class LevelScene extends Phaser.Scene {
         const goal = this.map.createLayer("goal-post", tiles)
         const ground = this.map.createLayer("ground", tiles)
 
+        this.spikeGroup = this.physics.add.staticGroup()
+        console.log(this.mapData)
         this.mapData.forEach((data) => {
-            const tile = ground.putTileAtWorldXY(data.index, data.x, data.y)
-            //this is why collision was not register try to add collision to maker scene
-            //and just transfer data
-            tile.setCollision(true)
+            //77 is spikes
+            //
+            if(data.index === 77) {
+                //const x = data.getCenterX()
+                const tile = ground.putTileAtWorldXY(data.index, data.x, data.y)
+                const x = tile.getCenterX()
+                const y = tile.getCenterY()
+                
+                const spike = this.spikeGroup.create(x, y, "spike")
+                console.log(spike)
+                spike.body.setSize(32,6).setOffset(0, 26)
+                ground.removeTileAt(tile.x, tile.y)
+            } else {
+
+                const tile = ground.putTileAtWorldXY(data.index, data.x, data.y)
+                    //this is why collision was not register try to add collision to maker scene
+                //and just transfer data
+                tile.setCollision(true)
+            }
+
         })
+
         this.player = new Player(this,10,10)
         ground.setCollisionByProperty({collides:true})
         this.physics.world.addCollider(this.player.getSprite(), ground)
         //collider is not triggering functio
         goal.setCollisionByProperty({collides:true})
         this.physics.add.collider(this.player.getSprite(), goal, this.reachGoal, undefined, this)
-
+        this.physics.world.addCollider(this.player.getSprite(), this.spikeGroup, this.playerSpikeCol, undefined, this)
         //debug method
         //const debugGraphics = this.add.graphics().setAlpha(0.75)
         //ground.renderDebug(debugGraphics, {
@@ -103,6 +124,13 @@ export default class LevelScene extends Phaser.Scene {
         this.displayEndMessage("You made it!")
         this.gameState = State.GameOver
     }
+
+    playerSpikeCol(obj1: Phaser.GameObjects.GameObject, obj2: Phaser.GameObjects.GameObject) {
+        this.cameras.main.shake()
+        this.player.destroy()
+        this.playerDied()
+    }
+
 
     displayEndMessage(text: string) {
 const screenCenterX = this.cameras.main.worldView.x + this.cameras.main.width / 2; 
